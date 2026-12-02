@@ -51,9 +51,10 @@ public struct ComicBook {
 
   /// The image pages, in path order, as `Page` objects (no extraction).
   ///
-  /// PDF renders synthetic pages and CBA is a stub, so both stay custom.
+  /// PDF renders synthetic pages, EPUB lists them in reading order, and CBA is a stub, so those
+  /// stay custom.
   public func pages() throws -> [Page] {
-    if type == .pdf || type == .cba { return try adapter().pages() }
+    if type == .pdf || type == .epub || type == .cba { return try adapter().pages() }
     return try files(type: .images).map { Page(path: $0.path, name: $0.name) }
   }
 
@@ -127,13 +128,14 @@ public struct ComicBook {
 
   // MARK: - Internals
 
-  private func adapter() -> ComicBookAdapter {
+  func adapter() -> ComicBookAdapter {
     switch type {
     case .cbz: return CBZ(path: path)
     case .cb7: return CB7(path: path)
     case .cbt: return CBT(path: path)
     case .cbr: return CBR(path: path)
     case .cba: return CBA(path: path)
+    case .epub: return EPUB(path: path)
     case .pdf: return PDF(path: path)
     case .cb, .folder: return CB(path: path)
     }
@@ -160,6 +162,7 @@ public struct ComicBook {
     case "cbt": named = .cbt
     case "cbr": named = .cbr
     case "cba": named = .cba
+    case "epub": named = .epub
     case "pdf": named = .pdf
     case let other: throw ComicBookError.unsupportedFileType(".\(other)")
     }

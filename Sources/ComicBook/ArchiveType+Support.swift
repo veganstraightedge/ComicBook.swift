@@ -6,7 +6,7 @@
 import Foundation
 
 extension ComicBook.ArchiveType: CaseIterable {
-  public static let allCases: [ComicBook.ArchiveType] = [.cb, .cb7, .cba, .cbr, .cbt, .cbz, .folder, .pdf]
+  public static let allCases: [ComicBook.ArchiveType] = [.cb, .cb7, .cba, .cbr, .cbt, .cbz, .epub, .folder, .pdf]
 
   /// The type for a file extension such as `cbz` or `.CBR`, or nil if it is not a comic format.
   ///
@@ -31,11 +31,12 @@ extension ComicBook.ArchiveType: CaseIterable {
 
   /// Whether `archive` can produce this type.
   ///
-  /// True for `.cbz`, `.cb7`, `.cbt` and `.cb`. RAR and ACE are proprietary, and PDF is only read.
+  /// True for `.cbz`, `.cb7`, `.cbt` and `.cb`. RAR and ACE are proprietary, and EPUB and PDF
+  /// are only read.
   public var isWritable: Bool {
     switch self {
     case .cb, .cb7, .cbt, .cbz: true
-    case .cba, .cbr, .folder, .pdf: false
+    case .cba, .cbr, .epub, .folder, .pdf: false
     }
   }
 }
