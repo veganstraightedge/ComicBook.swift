@@ -24,6 +24,10 @@ struct CoverThumbnailTests {
     #expect((64...65).contains(thumbnail.width))
   }
 
+  @Test func testTheDefaultLongestSideIs600() throws {
+    #expect(ComicBook.defaultThumbnailLongestSide == 600)
+  }
+
   @Test func testIsAtMost600PixelsByDefault() throws {
     let comic = try ComicBook.load(try fixturePath("cbz/front_cover.cbz"))
     #expect(try describe(try #require(try comic.coverThumbnail())).height == 600)

@@ -9,6 +9,9 @@ import ImageIO
 import UniformTypeIdentifiers
 
 extension ComicBook {
+  /// How big `coverThumbnail` makes a cover unless told otherwise, in pixels on its longest side.
+  public static let defaultThumbnailLongestSide = 600
+
   /// How good a thumbnail JPEG is, from 0 (smallest) to 1 (best).
   static let thumbnailQuality = 0.8
 
@@ -18,7 +21,7 @@ extension ComicBook {
   /// A cover already that small keeps its size; it is never scaled up. Only the cover page is read.
   ///
   /// - Throws: `ComicBookError.extractionError` when the cover is not an image ImageIO can read.
-  public func coverThumbnail(longestSide: Int = 600) throws -> Data? {
+  public func coverThumbnail(longestSide: Int = ComicBook.defaultThumbnailLongestSide) throws -> Data? {
     guard let cover = try coverData() else { return nil }
     return try Self.jpegThumbnail(of: cover, longestSide: longestSide)
   }
