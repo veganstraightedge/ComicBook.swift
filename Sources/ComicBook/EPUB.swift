@@ -44,7 +44,32 @@ struct EPUB: ComicBookAdapter {
     throw ComicBookError.notSupported("EPUB archiving not supported (extract it, then archive the folder)")
   }
 
+  /// Write the pages into a folder (default `<basename>.cb`) as `page_001.jpg`, `page_002.png`, …
+  /// in reading order, so the folder can be archived as a comic.
+  ///
+  /// Nothing else in the EPUB is written. Returns the destination path.
   func extract(options: ComicBook.ExtractOptions) throws -> String {
-    throw ComicBookError.notImplemented("EPUB extraction not implemented yet")
+    let destination = ComicBook.defaultOutputPath(forSource: path, newExtension: "cb", to: options.to)
+    let destinationURL = URL(fileURLWithPath: destination)
+    let pagePaths = try package.pagePaths()
+    // At least three digits, more when there are more pages, so the names sort in page order.
+    let digits = max(3, String(pagePaths.count).count)
+
+    do {
+      try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true)
+      for (index, pagePath) in pagePaths.enumerated() {
+        let number = String(index + 1)
+        let padded = String(repeating: "0", count: digits - number.count) + number
+        let name = "page_\(padded).\((pagePath as NSString).pathExtension)"
+        try zip.data(at: pagePath).write(to: destinationURL.appendingPathComponent(name))
+      }
+    } catch let error as ComicBookError {
+      throw error
+    } catch {
+      throw ComicBookError.extractionError(error.localizedDescription)
+    }
+
+    if options.deleteOriginal { try? FileManager.default.removeItem(atPath: path) }
+    return destination
   }
 }

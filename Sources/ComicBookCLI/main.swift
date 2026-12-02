@@ -15,7 +15,8 @@ struct Comicbook: ParsableCommand {
     commandName: "comicbook",
     abstract: "Read, extract, archive, and inspect comic book archives.",
     discussion: """
-      Supported formats: .cbz, .cbt, .cb7, .cbr (read-only), .cb folders, and PDF (extract-only).
+      Supported formats: .cbz, .cbt, .cb7, .cbr (read-only), .cb folders, and EPUB and PDF
+      (extract-only).
 
       EXAMPLES:
         comicbook extract Comic.cbz
@@ -35,7 +36,7 @@ struct Comicbook: ParsableCommand {
 struct Extract: ParsableCommand {
   static let configuration = CommandConfiguration(abstract: "Extract an archive into a folder.")
 
-  @Argument(help: "The archive (or PDF) to extract.")
+  @Argument(help: "The archive (or EPUB, or PDF) to extract.")
   var input: String
 
   @Option(name: .long, help: "Destination folder (defaults to <name>.cb).")

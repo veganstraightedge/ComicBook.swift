@@ -45,6 +45,36 @@ struct EPUBTests {
     #expect(try comic.coverData() == (try original("page1.jpg")))
   }
 
+  @Test func testExtractsOnlyThePagesNumberedInReadingOrder() throws {
+    let destination = tempPath(extension: "cb")
+    defer { try? FileManager.default.removeItem(atPath: destination) }
+
+    let comic = try ComicBook.load(try fixturePath("epub/fixed_layout.epub"))
+    #expect(try comic.extract(options: ComicBook.ExtractOptions(to: destination)) == destination)
+
+    let names = try FileManager.default.contentsOfDirectory(atPath: destination).sorted()
+    #expect(names == ["page_001.jpg", "page_002.png", "page_003.gif"])
+    let firstPage = try Data(contentsOf: URL(fileURLWithPath: destination + "/page_001.jpg"))
+    #expect(firstPage == (try original("page1.jpg")))
+  }
+
+  @Test func testConvertsToACBZByExtractingThenArchiving() throws {
+    let folder = tempPath(extension: "cb")
+    let cbzPath = tempPath(extension: "cbz")
+    defer {
+      try? FileManager.default.removeItem(atPath: folder)
+      try? FileManager.default.removeItem(atPath: cbzPath)
+    }
+
+    let epub = try ComicBook.load(try fixturePath("epub/manifest_only.epub"))
+    try ComicBook.extract(epub.path, options: ComicBook.ExtractOptions(to: folder))
+    let cbz = try ComicBook.load(try ComicBook.archive(folder, options: ComicBook.ArchiveOptions(to: cbzPath)))
+
+    #expect(cbz.type == .cbz)
+    #expect(try cbz.pages().map(\.name) == ["page_001.png", "page_002.gif", "page_003.jpg"])
+    #expect(try cbz.pageData(try cbz.pages()[0]) == (try epub.pageData(try epub.pages()[0])))
+  }
+
   @Test func testReadsAnEPUBNamedCBZAsAnEPUB() throws {
     let misnamed = tempPath(extension: "cbz")
     defer { try? FileManager.default.removeItem(atPath: misnamed) }
