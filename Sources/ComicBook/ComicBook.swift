@@ -57,6 +57,13 @@ public struct ComicBook {
     return try files(type: .images).map { Page(path: $0.path, name: $0.name) }
   }
 
+  /// How many pages there are.
+  ///
+  /// Only the archive's list of members is read; nothing is extracted.
+  public func pageCount() throws -> Int {
+    try pages().count
+  }
+
   /// Read the `ComicInfo.xml` metadata, or nil if there is none.
   public func info() throws -> Info? {
     if type == .folder { return try CB(path: path).info() }
