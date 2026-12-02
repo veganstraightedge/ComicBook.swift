@@ -23,7 +23,9 @@ Dev-process and architecture notes for ComicBook.swift. Mirrors ComicInfo.swift'
 - The one top-level type is `ComicBookError` (in `Errors.swift`), like `ComicInfoError`.
 - `ComicBook.Info` is a `typealias` for `ComicInfo.Issue` (the gem's `ComicBook::Info = ComicInfo::Issue`).
 - Per-format adapters conform to the internal `ComicBookAdapter` protocol (`pages`/`info`/`archive`/
-  `extract`). One file per format: `CB`, `CBZ`, `CBT`, `CB7`, `CBR`, `CBA`, `PDF`.
+  `extract`). One file per format: `CB`, `CBZ`, `CBT`, `CB7`, `CBR`, `CBA`, `EPUB`, `PDF`.
+- Every adapter reads one member with `data(at:)` (behind `pageData`, `coverData`, `coverThumbnail`),
+  so a cover or page never needs the whole archive extracted.
 
 ## Format strategy
 
@@ -33,6 +35,7 @@ Dev-process and architecture notes for ComicBook.swift. Mirrors ComicInfo.swift'
 | CBT         | PLzmaSDK (our fork; see `doc/plzmasdk-fork.md`) | read + write, in-process, uncompressed |
 | CB7         | PLzmaSDK (our fork; see `doc/plzmasdk-fork.md`) | read + write, in-process               |
 | CBR         | Unrar.swift (RARLAB unrar)                      | read-only, in-process                  |
+| EPUB        | ZIPFoundation + AEXML (`EPUBPackage`)           | read-only; pages in OPF reading order  |
 | PDF         | CoreGraphics / ImageIO                          | extract-only, native                   |
 | CB / folder | FileManager                                     | uncompressed                           |
 | CBA         | —                                               | ACE; unimplemented stubs (matches gem) |

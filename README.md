@@ -13,7 +13,7 @@ A [`comicbook`](https://github.com/veganstraightedge/comicbook) Ruby gem is also
 ## Features
 
 - 📦 Read / extract / archive comic book archives: **`.cbz`**, **`.cbt`**, **`.cb7`** (7-Zip), **`.cb`** folders.
-- 📤 Extract only: **`.cbr`** (RAR) and **PDF**→images. `.cba` (ACE) is unsupported.
+- 📤 Extract only: **`.cbr`** (RAR), **EPUB**→pages in reading order, and **PDF**→images. `.cba` (ACE) is unsupported.
 - 🔎 List image **pages** and read **`ComicInfo.xml`** metadata
   (via [ComicInfo.swift](https://github.com/veganstraightedge/ComicInfo.swift)).
 - 🧰 A `comicbook` command-line tool.
@@ -63,6 +63,13 @@ try comic.coverThumbnail(longestSide: 300)
 
 Only the archive's list of members (and its `ComicInfo.xml`) is read, then just the one member. In a solid `.cb7` or `.cbr` the members before it are decompressed on the way to it, so a cover is cheapest when it comes first. A PDF page is rendered to a JPEG at 300 DPI.
 
+An EPUB's pages are its images in reading order: the ones the spine's pages show (fixed-layout comic EPUBs), or every image in the manifest when they show none. Its cover is the EPUB's own cover image. Extracting writes just the pages, as `page_001.jpg`, `page_002.png`, …, so archiving the folder converts it to a `.cbz` in order:
+
+```swift
+let folder = try ComicBook.extract("Issue1.epub")
+try ComicBook.archive(folder, options: .init(to: "Issue1.cbz"))
+```
+
 Reorder, delete, and add pages of an extracted comic, then archive it again:
 
 ```swift
@@ -89,7 +96,7 @@ try ComicBook.load("Actually-a-RAR.cbz").type         // .cbr
 Which formats can be opened or written is public, as is what counts as a page image:
 
 ```swift
-ComicBook.ArchiveType.allCases.filter(\.isReadable)   // every type but .cba
+ComicBook.ArchiveType.allCases.filter(\.isReadable)   // every type but .cba (EPUB included)
 ComicBook.ArchiveType.allCases.filter(\.isWritable)   // .cb, .cb7, .cbt, .cbz
 ComicBook.ArchiveType(fileExtension: "CBR")           // .cbr
 ComicBook.imageFileExtensions                         // ["bmp", "gif", "jpeg", "jpg", "png", "webp"]
