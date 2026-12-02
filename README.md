@@ -57,6 +57,8 @@ try comic.pageCount()               // 3
 try comic.coverPage()               // the page ComicInfo.xml marks FrontCover, else the first
 try comic.coverData()               // Data? — the cover image's bytes
 try comic.pageData(pages[2])        // Data — one page's bytes
+try comic.coverThumbnail()          // Data? — the cover as a JPEG at most 600 px on its longest side
+try comic.coverThumbnail(longestSide: 300)
 ```
 
 Only the archive's list of members (and its `ComicInfo.xml`) is read, then just the one member. In a solid `.cb7` or `.cbr` the members before it are decompressed on the way to it, so a cover is cheapest when it comes first. A PDF page is rendered to a JPEG at 300 DPI.

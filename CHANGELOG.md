@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`ComicBook.pageCount()`**: how many pages a comic has, read from the archive's list of members without extracting anything (for a PDF, from its page count).
 - **`ComicBook.pageData(_:)`**: the image data of one page, read without extracting the rest of the comic. A CBZ decompresses only that member; a CB7, CBT or CBR extracts only that member into memory (in a solid 7-Zip or RAR, the members before it are decompressed on the way); a PDF page is rendered to a JPEG at 300 DPI.
 - **`ComicBook.coverPage()` and `coverData()`**: the cover page and its image data, read without extracting the comic. The cover is the page `ComicInfo.xml` marks `FrontCover`, if any, and otherwise the first page.
+- **`ComicBook.coverThumbnail(longestSide:)`**: the cover as a JPEG scaled down so its longest side is at most `longestSide` pixels (600 by default), made with ImageIO on macOS and iOS. A smaller cover keeps its size.
 
 ## [0.9.2] - 2026-11-25
 
