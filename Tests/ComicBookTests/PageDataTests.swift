@@ -9,7 +9,7 @@ struct PageDataTests {
     try Data(contentsOf: URL(fileURLWithPath: try fixturePath("originals/simple/page1.jpg")))
   }
 
-  @Test(arguments: ["cbz/simple.cbz", "cb7/simple.cb7", "cbt/simple.cbt", "originals/simple"])
+  @Test(arguments: ["cbz/simple.cbz", "cb7/simple.cb7", "cbt/simple.cbt", "cbr/simple.cbr", "originals/simple"])
   func testReadsOnePageWithoutExtracting(fixture: String) throws {
     let comic = try ComicBook.load(try fixturePath(fixture))
     let page = try #require(try comic.pages().first)
