@@ -74,6 +74,7 @@ protocol ComicBookAdapter {
   func entries() throws -> [ComicBook.Entry]
   func pages() throws -> [ComicBook.Page]
   func info() throws -> ComicBook.Info?
+  func data(at path: String) throws -> Data
   func archive(options: ComicBook.ArchiveOptions) throws -> String
   func extract(options: ComicBook.ExtractOptions) throws -> String
 }
@@ -82,6 +83,11 @@ extension ComicBookAdapter {
   /// Default for formats with no listable members (PDF renders synthetic pages; CBA is a stub).
   func entries() throws -> [ComicBook.Entry] {
     throw ComicBookError.notImplemented("entries() not implemented for this format")
+  }
+
+  /// Default for formats whose members can't be read one at a time (CBA is a stub).
+  func data(at path: String) throws -> Data {
+    throw ComicBookError.notImplemented("data(at:) not implemented for this format")
   }
 
   /// Default for formats that don't list their own pages — only PDF and CBA override.

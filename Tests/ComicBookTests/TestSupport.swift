@@ -1,4 +1,16 @@
 import Foundation
+import Testing
+
+/// The path to a committed fixture, such as `fixturePath("cbz/simple.cbz")`.
+func fixturePath(_ relative: String) throws -> String {
+  let name = ((relative as NSString).lastPathComponent as NSString).deletingPathExtension
+  let fileExtension = (relative as NSString).pathExtension
+  let directory = ("Fixtures" as NSString).appendingPathComponent((relative as NSString).deletingLastPathComponent)
+  let url = try #require(
+    Bundle.module.url(
+      forResource: name, withExtension: fileExtension.isEmpty ? nil : fileExtension, subdirectory: directory))
+  return url.path
+}
 
 /// Create a temp directory populated with the given relative-path → contents files.
 func makeFixtureDirectory(_ files: [String: String], suffix: String = "") throws -> URL {

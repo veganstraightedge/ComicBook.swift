@@ -23,6 +23,18 @@ struct CBR: ComicBookAdapter {
     try fileEntries(in: try openForReading()).map { ComicBook.Entry(path: $0.fileName) }
   }
 
+  /// The contents of the member at `path`.
+  ///
+  /// Only that member is kept. In a solid RAR the members before it are still decompressed (but
+  /// not kept) on the way to it.
+  func data(at path: String) throws -> Data {
+    let archive = try openForReading()
+    guard let entry = try fileEntries(in: archive).first(where: { $0.fileName == path }) else {
+      throw ComicBookError.extractionError("No '\(path)' in '\(self.path)'")
+    }
+    return try read(entry, from: archive)
+  }
+
   /// Read `ComicInfo.xml` from the archive, if present.
   func info() throws -> ComicBook.Info? {
     let archive = try openForReading()
