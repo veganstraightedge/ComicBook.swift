@@ -18,6 +18,11 @@ struct CBT: ComicBookAdapter {
     try archive.entries()
   }
 
+  /// The contents of the member at `path`, extracting only that member.
+  func data(at path: String) throws -> Data {
+    try archive.data(at: path)
+  }
+
   /// Read `ComicInfo.xml` from the archive, if present.
   func info() throws -> ComicBook.Info? {
     try archive.info()

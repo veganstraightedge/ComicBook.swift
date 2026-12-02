@@ -32,17 +32,27 @@ struct PLzmaArchive {
     return entries
   }
 
+  /// The contents of the member at `path`.
+  ///
+  /// Only that member is extracted, into memory. In a solid 7-Zip archive the members before it in
+  /// the same block are still decompressed (but not kept) on the way to it.
+  func data(at path: String) throws -> Data {
+    let (decoder, count) = try openDecoder()
+    for index in 0..<count {
+      let item = try decoder.item(at: index)
+      guard !item.isDir, try item.path().description == path else { continue }
+      return try read(item, with: decoder)
+    }
+    throw ComicBookError.extractionError("No '\(path)' in '\(self.path)'")
+  }
+
   /// Read `ComicInfo.xml` from the archive, if present.
   func info() throws -> ComicBook.Info? {
     let (decoder, count) = try openDecoder()
     for index in 0..<count {
       let item = try decoder.item(at: index)
       guard try item.path().description == "ComicInfo.xml" else { continue }
-      let memory = try OutStream()
-      let map = try ItemOutStreamArray()
-      try map.add(item: item, stream: memory)
-      _ = try decoder.extract(itemsToStreams: map)
-      guard let xml = String(data: try memory.copyContent(), encoding: .utf8) else { return nil }
+      guard let xml = String(data: try read(item, with: decoder), encoding: .utf8) else { return nil }
       return try ComicInfo.load(fromXML: xml)
     }
     return nil
@@ -99,6 +109,19 @@ struct PLzmaArchive {
   }
 
   // MARK: - Internals
+
+  /// Extract one member into memory.
+  private func read(_ item: Item, with decoder: Decoder) throws -> Data {
+    do {
+      let memory = try OutStream()
+      let map = try ItemOutStreamArray()
+      try map.add(item: item, stream: memory)
+      _ = try decoder.extract(itemsToStreams: map)
+      return try memory.copyContent()
+    } catch {
+      throw ComicBookError.extractionError("Could not read from '\(path)': \(error.localizedDescription)")
+    }
+  }
 
   private func openDecoder() throws -> (decoder: Decoder, count: Size) {
     do {
