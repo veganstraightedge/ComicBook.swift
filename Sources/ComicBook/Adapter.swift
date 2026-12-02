@@ -13,6 +13,8 @@ extension ComicBook {
     case cbt
     case cbr
     case cba
+    /// An EPUB: read-only, its pages the images in reading order.
+    case epub
     case pdf
     /// An uncompressed comic: a folder whose name ends in `.cb`.
     case cb
@@ -75,6 +77,7 @@ protocol ComicBookAdapter {
   func pages() throws -> [ComicBook.Page]
   func info() throws -> ComicBook.Info?
   func data(at path: String) throws -> Data
+  func coverPath() throws -> String?
   func archive(options: ComicBook.ArchiveOptions) throws -> String
   func extract(options: ComicBook.ExtractOptions) throws -> String
 }
@@ -90,7 +93,10 @@ extension ComicBookAdapter {
     throw ComicBookError.notImplemented("data(at:) not implemented for this format")
   }
 
-  /// Default for formats that don't list their own pages — only PDF and CBA override.
+  /// The path of the cover the format names itself; nil for every format but EPUB.
+  func coverPath() throws -> String? { nil }
+
+  /// Default for formats that don't list their own pages — only CBA, EPUB and PDF override.
   func pages() throws -> [ComicBook.Page] {
     throw ComicBookError.notImplemented("pages() not implemented for this format")
   }

@@ -27,6 +27,13 @@ extension ComicBook.ArchiveType {
       bytes.count >= offset + marker.count && Array(bytes[offset..<offset + marker.count]) == marker
     }
 
+    // EPUB: a ZIP whose first member is an uncompressed `mimetype` file saying so, so its name and
+    // contents sit right after that member's 30-byte local file header.
+    if has([0x50, 0x4B, 0x03, 0x04]) && has(Array("mimetype".utf8), at: 30)
+      && has(Array("application/epub+zip".utf8), at: 38)
+    {
+      return .epub
+    }
     // ZIP: a local file header, or the end record of an empty archive.
     if has([0x50, 0x4B, 0x03, 0x04]) || has([0x50, 0x4B, 0x05, 0x06]) { return .cbz }
     // RAR, versions 4 and 5: "Rar!" 1A 07.

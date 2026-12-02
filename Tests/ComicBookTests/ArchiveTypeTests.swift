@@ -6,12 +6,12 @@ import Testing
 struct ArchiveTypeTests {
 
   @Test func testEveryTypeIsListed() {
-    #expect(Set(ComicBook.ArchiveType.allCases) == [.cb, .cb7, .cba, .cbr, .cbt, .cbz, .folder, .pdf])
+    #expect(Set(ComicBook.ArchiveType.allCases) == [.cb, .cb7, .cba, .cbr, .cbt, .cbz, .epub, .folder, .pdf])
   }
 
   @Test func testReadableTypesAreTheOnesThatCanBeOpened() {
     let readable = ComicBook.ArchiveType.allCases.filter(\.isReadable)
-    #expect(Set(readable) == [.cb, .cb7, .cbr, .cbt, .cbz, .folder, .pdf])
+    #expect(Set(readable) == [.cb, .cb7, .cbr, .cbt, .cbz, .epub, .folder, .pdf])
     #expect(!ComicBook.ArchiveType.cba.isReadable)
   }
 
