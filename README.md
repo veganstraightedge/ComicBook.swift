@@ -50,6 +50,17 @@ let folder = try comic.extract()
 let cbz = try ComicBook.archive("./pages", options: .init(to: "Issue1.cbz"))
 ```
 
+Count the pages and read the cover, or any one page, without extracting the comic:
+
+```swift
+try comic.pageCount()               // 3
+try comic.coverPage()               // the page ComicInfo.xml marks FrontCover, else the first
+try comic.coverData()               // Data? — the cover image's bytes
+try comic.pageData(pages[2])        // Data — one page's bytes
+```
+
+Only the archive's list of members (and its `ComicInfo.xml`) is read, then just the one member. In a solid `.cb7` or `.cbr` the members before it are decompressed on the way to it, so a cover is cheapest when it comes first. A PDF page is rendered to a JPEG at 300 DPI.
+
 Reorder, delete, and add pages of an extracted comic, then archive it again:
 
 ```swift
