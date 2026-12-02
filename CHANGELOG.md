@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
 ### Added
 
 - **EPUB, read-only**: `ComicBook.load("Issue1.epub")` has `type == .epub`, a new `ArchiveType` that is readable but not writable. The pages are the images in reading order: those the spine's pages show (an `<img>`, or an SVG `<image>`, as fixed-layout comic EPUBs do), or every image in the manifest, in manifest order, when they show none. The cover is the package document's `cover-image` (EPUB 3) or `<meta name="cover">` (EPUB 2), unless `ComicInfo.xml` marks a `FrontCover`; a cover not among the pages comes first. `pages()`, `pageCount()`, `pageData(_:)`, `coverPage()`, `coverData()`, `coverThumbnail(longestSide:)`, `files(type:)` and `info()` work as they do for a CBZ. An EPUB is told from its first member, `mimetype`, so one named `.cbz` opens as an EPUB. The package document is read with [AEXML](https://github.com/tadija/AEXML), now a direct dependency (it already came with ComicInfo.swift).
