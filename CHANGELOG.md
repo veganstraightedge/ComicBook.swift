@@ -10,17 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **EPUB, read-only**: `ComicBook.load("Issue1.epub")` has `type == .epub`, a new `ArchiveType` that is readable but not writable. The pages are the images in reading order: those the spine's pages show (an `<img>`, or an SVG `<image>`, as fixed-layout comic EPUBs do), or every image in the manifest, in manifest order, when they show none. The cover is the package document's `cover-image` (EPUB 3) or `<meta name="cover">` (EPUB 2), unless `ComicInfo.xml` marks a `FrontCover`; a cover not among the pages comes first. `pages()`, `pageCount()`, `pageData(_:)`, `coverPage()`, `coverData()`, `coverThumbnail(longestSide:)`, `files(type:)` and `info()` work as they do for a CBZ. An EPUB is told from its first member, `mimetype`, so one named `.cbz` opens as an EPUB. The package document is read with [AEXML](https://github.com/tadija/AEXML), now a direct dependency (it already came with ComicInfo.swift).
-
-### Changed
-
-- `ComicBook.ArchiveType` has a new case, `.epub`, so a `switch` over it that lists every case needs one more.
-
-### Added
-
 - **`ComicBook.pageCount()`**: how many pages a comic has, read from the archive's list of members without extracting anything (for a PDF, from its page count).
 - **`ComicBook.pageData(_:)`**: the image data of one page, read without extracting the rest of the comic. A CBZ decompresses only that member; a CB7, CBT or CBR extracts only that member into memory (in a solid 7-Zip or RAR, the members before it are decompressed on the way); a PDF page is rendered to a JPEG at 300 DPI.
 - **`ComicBook.coverPage()` and `coverData()`**: the cover page and its image data, read without extracting the comic. The cover is the page `ComicInfo.xml` marks `FrontCover`, if any, and otherwise the first page.
 - **`ComicBook.coverThumbnail(longestSide:)`**: the cover as a JPEG scaled down so its longest side is at most `longestSide` pixels (`ComicBook.defaultThumbnailLongestSide`, 600, by default), made with ImageIO on macOS and iOS. A smaller cover keeps its size.
+
+### Changed
+
+- `ComicBook.ArchiveType` has a new case, `.epub`, so a `switch` over it that lists every case needs one more.
 
 ## [0.9.2] - 2026-11-25
 
