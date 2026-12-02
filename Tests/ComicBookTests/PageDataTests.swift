@@ -17,6 +17,20 @@ struct PageDataTests {
     #expect(try comic.pageData(page) == (try originalPage1()))
   }
 
+  @Test func testRendersOnePageOfAPDFToAJPEG() throws {
+    let comic = try ComicBook.load(try fixturePath("pdf/simple.pdf"))
+    let page = try #require(try comic.pages().last)
+    let data = try comic.pageData(page)
+    #expect(data.starts(with: [0xFF, 0xD8, 0xFF]))
+  }
+
+  @Test func testThrowsForAPDFPageThatIsNotThere() throws {
+    let comic = try ComicBook.load(try fixturePath("pdf/simple.pdf"))
+    #expect(throws: ComicBookError.self) {
+      try comic.pageData(ComicBook.Page(path: "page_004.jpg", name: "page_004.jpg"))
+    }
+  }
+
   @Test func testThrowsForAPageThatIsNotThere() throws {
     let comic = try ComicBook.load(try fixturePath("cbz/simple.cbz"))
     #expect(throws: ComicBookError.self) {

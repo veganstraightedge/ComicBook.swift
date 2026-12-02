@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`ComicBook.pageCount()`**: how many pages a comic has, read from the archive's list of members without extracting anything (for a PDF, from its page count).
+- **`ComicBook.pageData(_:)`**: the image data of one page, read without extracting the rest of the comic. A CBZ decompresses only that member; a CB7, CBT or CBR extracts only that member into memory (in a solid 7-Zip or RAR, the members before it are decompressed on the way); a PDF page is rendered to a JPEG at 300 DPI.
 
 ## [0.9.2] - 2026-11-25
 

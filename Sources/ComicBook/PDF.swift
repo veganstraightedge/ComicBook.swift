@@ -58,7 +58,42 @@ struct PDF: ComicBookAdapter {
     return destination
   }
 
+  /// One page rendered to a JPEG at the default 300 DPI, in memory.
+  ///
+  /// `path` is the page's synthetic name, `page_001.jpg` for the first page.
+  func data(at path: String) throws -> Data {
+    guard let document = CGPDFDocument(URL(fileURLWithPath: self.path) as CFURL) else {
+      throw ComicBookError.extractionError("Could not open PDF '\(self.path)'")
+    }
+    let pageNumber = (1...max(document.numberOfPages, 1)).first {
+      String(format: "page_%03d.jpg", $0) == path
+    }
+    guard let pageNumber, let page = document.page(at: pageNumber) else {
+      throw ComicBookError.extractionError("No '\(path)' in '\(self.path)'")
+    }
+
+    let data = NSMutableData()
+    guard
+      let destination = CGImageDestinationCreateWithData(data as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil)
+    else {
+      throw ComicBookError.extractionError("Could not render '\(path)'")
+    }
+    try render(page, into: destination, dpi: 300, name: path)
+    return data as Data
+  }
+
   private func renderPage(_ page: CGPDFPage, to fileURL: URL, dpi: CGFloat) throws {
+    guard
+      let destination = CGImageDestinationCreateWithURL(
+        fileURL as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
+    else {
+      throw ComicBookError.extractionError("Could not render page to '\(fileURL.lastPathComponent)'")
+    }
+    try render(page, into: destination, dpi: dpi, name: fileURL.lastPathComponent)
+  }
+
+  /// Draw `page` at `dpi` on white and finish `destination` with it as its only image.
+  private func render(_ page: CGPDFPage, into destination: CGImageDestination, dpi: CGFloat, name: String) throws {
     let mediaBox = page.getBoxRect(.mediaBox)
     let scale = dpi / 72.0
     let width = max(Int((mediaBox.width * scale).rounded()), 1)
@@ -78,15 +113,12 @@ struct PDF: ComicBookAdapter {
     context.translateBy(x: -mediaBox.origin.x, y: -mediaBox.origin.y)
     context.drawPDFPage(page)
 
-    guard let image = context.makeImage(),
-      let destination = CGImageDestinationCreateWithURL(
-        fileURL as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
-    else {
-      throw ComicBookError.extractionError("Could not render page to '\(fileURL.lastPathComponent)'")
+    guard let image = context.makeImage() else {
+      throw ComicBookError.extractionError("Could not render page to '\(name)'")
     }
     CGImageDestinationAddImage(destination, image, nil)
     guard CGImageDestinationFinalize(destination) else {
-      throw ComicBookError.extractionError("Could not write '\(fileURL.lastPathComponent)'")
+      throw ComicBookError.extractionError("Could not write '\(name)'")
     }
   }
 }
