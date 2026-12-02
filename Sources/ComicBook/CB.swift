@@ -34,6 +34,16 @@ struct CB: ComicBookAdapter {
     return entries
   }
 
+  /// The contents of the file at `path`, relative to the folder.
+  func data(at path: String) throws -> Data {
+    let fileURL = URL(fileURLWithPath: self.path).appendingPathComponent(path)
+    do {
+      return try Data(contentsOf: fileURL)
+    } catch {
+      throw ComicBookError.extractionError("Could not read '\(path)' from '\(self.path)': \(error.localizedDescription)")
+    }
+  }
+
   /// Read `ComicInfo.xml` from the folder, if present.
   func info() throws -> ComicBook.Info? {
     let xmlPath = (path as NSString).appendingPathComponent("ComicInfo.xml")

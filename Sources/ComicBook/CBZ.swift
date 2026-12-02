@@ -21,6 +21,23 @@ struct CBZ: ComicBookAdapter {
     return entries
   }
 
+  /// The contents of the member at `path`.
+  ///
+  /// Only that member is decompressed.
+  func data(at path: String) throws -> Data {
+    let archive = try openForReading()
+    guard let entry = archive[path], entry.type == .file else {
+      throw ComicBookError.extractionError("No '\(path)' in '\(self.path)'")
+    }
+    var data = Data()
+    do {
+      _ = try archive.extract(entry) { data.append($0) }
+    } catch {
+      throw ComicBookError.extractionError("Could not read '\(path)' from '\(self.path)': \(error.localizedDescription)")
+    }
+    return data
+  }
+
   /// Read `ComicInfo.xml` from the archive, if present.
   func info() throws -> ComicBook.Info? {
     let archive = try openForReading()

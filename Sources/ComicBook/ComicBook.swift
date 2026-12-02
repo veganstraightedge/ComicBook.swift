@@ -64,6 +64,14 @@ public struct ComicBook {
     try pages().count
   }
 
+  /// The image data of one of this comic's pages.
+  ///
+  /// Only that page is read: the rest of the archive is not extracted. How much work that is
+  /// depends on the format; see the README.
+  public func pageData(_ page: Page) throws -> Data {
+    try adapter().data(at: page.path)
+  }
+
   /// Read the `ComicInfo.xml` metadata, or nil if there is none.
   public func info() throws -> Info? {
     if type == .folder { return try CB(path: path).info() }
